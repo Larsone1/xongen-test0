@@ -7,10 +7,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a lab instrument for one researcher on his own phone
-   IDEA a combination safe without a dial face: the screen stays dark, the hand feels the clicks
-   PICTURE during entry nothing but a dim step counter; results as a log with a trend of times
+   IDEA a ratchet combination safe: turn right, feel the click, return freely, like a real safe dial
+   PICTURE during blind entry a dark screen; in training mode one huge digit that follows the hand
    COLOUR black entry screen, white lab screens, cobalt actions, red for failures
-   TYPE Hanken Grotesk
+   TYPE Hanken Grotesk for both: an instrument wants one plain voice
    LAYOUT one column, large tap targets, phone first */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d14);--ink:light-dark(#10131c,#e8ebf5);--mute:light-dark(#5a6072,#9aa1b5);--line:light-dark(#d9dce6,#283048);--cob:light-dark(#1240e0,#6f8cff);--bad:light-dark(#c8102e,#ff5d6c);--ok:light-dark(#0b7a3e,#4ad08a)}
 :root[data-theme=light]{color-scheme:light}
@@ -25,10 +25,12 @@ p{margin:0 0 12px}
 .mute{color:var(--mute);font-size:15px}
 button{font:600 18px "Hanken Grotesk",sans-serif;min-height:56px;width:100%;border-radius:12px;border:0;background:var(--cob);color:#fff;margin:8px 0;cursor:pointer}
 button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
 input{font:600 28px "Hanken Grotesk",sans-serif;letter-spacing:.4em;text-align:center;width:100%;min-height:60px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
 .warn{border-color:var(--bad);color:var(--bad)}
+.okc{border-color:var(--ok)}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat b{display:block;font-size:28px;line-height:1.1}
 .stat span{font-size:14px;color:var(--mute)}
@@ -37,21 +39,25 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ok{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
 .bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:8px 0}
-.bars i{flex:1;background:var(--cob);border-radius:3px 3px 0 0;min-height:3px}
+.bars i{flex:1;max-width:28px;background:var(--cob);border-radius:3px 3px 0 0;min-height:3px}
 .bars i.f{background:var(--bad)}
-#entry{position:fixed;inset:0;background:#000;color:#555;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:18px;user-select:none;touch-action:manipulation;z-index:9}
+.toggle{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px}
+.toggle input{width:26px;height:26px;min-height:0;letter-spacing:0}
+#entry{position:fixed;inset:0;background:#000;color:#666;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:18px;user-select:none;touch-action:manipulation;z-index:9}
 #entry.on{display:flex}
-#entry b{font-size:44px;color:#777;font-weight:600}
-#entry small{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:0;right:0;font-size:14px;color:#444}
+#eDigit{font-size:min(46vw,260px);line-height:1;font-weight:700;color:#e8ebf5;font-variant-numeric:tabular-nums}
+#eDigit.blind{font-size:44px;color:#555}
+#eSub{color:#8a90a3;font-size:17px;margin-top:6px;min-height:1.5em}
+#entry small{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:16px;right:16px;font-size:15px;color:#666}
 .hide{display:none}
 ol{padding-left:1.2em;margin:0 0 12px}
-li{margin:4px 0}
+li{margin:6px 0}
 </style>
 </head>
 <body>
 <main>
   <h1>XONGEN Test 0</h1>
-  <p class="mute">Pokrętło bez tarczy. Telefon wibracjami podaje losowy punkt startu, Ty obracasz telefon jak pokrętło i stukasz w ekran, żeby wybrać cyfrę.</p>
+  <p class="mute">Zapadka sejfu w telefonie. Wersja 2: obrót w prawo daje kliknięcie, powrót jest swobodny i niczego nie zmienia.</p>
   <div id="support" class="card warn hide"></div>
 
   <section id="vSetup">
@@ -65,15 +71,24 @@ li{margin:4px 0}
     <h2>Jak to działa</h2>
     <ol>
       <li>Trzymaj telefon pionowo, ekranem do siebie, jak kierownicę.</li>
-      <li>Ekran zgaśnie. Poczujesz wibracje: <b>tyle krótkich, na jakiej cyfrze startujesz</b> (jedna długa = 0).</li>
-      <li>Obracaj w prawo (cyfra +1) albo w lewo (cyfra −1). Każda zmiana to krótkie „kliknięcie”.</li>
-      <li>Gdy jesteś na właściwej cyfrze, stuknij w dowolne miejsce ekranu. Przy każdej cyfrze start jest nowy, losowy.</li>
+      <li>Na początku każdej cyfry telefon <b>wibruje tyle razy, od jakiej cyfry startujesz</b>. Jedna długa wibracja oznacza 0.</li>
+      <li>Obracaj telefon <b>w prawo</b>. Każde kliknięcie to cyfra +1 (po 9 jest znowu 0). Gdy skończy Ci się zakres ręki, wróć do środka: <b>powrót nie klika i niczego nie zmienia</b>. To zapadka, jak w sejfie.</li>
+      <li>Gdy jesteś na swojej cyfrze, stuknij w ekran. Następna cyfra ma nowy, losowy start.</li>
     </ol>
-    <button id="calib" class="sec">Kalibracja kierunku (raz)</button>
+    <div class="card"><b>Przykład.</b> Twoja cyfra to 7. Czujesz 4 wibracje, więc startujesz od 4. Potrzebujesz 3 kliknięć w prawo (4 → 5 → 6 → 7), potem stuknięcie. Gdyby start był 9, potrzebujesz 8 kliknięć (9 → 0 → 1 … → 7), czyli kilka obrotów zapadką.</div>
+
+    <h2>2. Kalibracja (obowiązkowa)</h2>
+    <div id="calState" class="card"></div>
+    <button id="calib" class="sec">Kalibruj kierunek</button>
+
+    <h2>3. Logowanie</h2>
+    <label class="toggle"><input type="checkbox" id="train"> Tryb nauki: cyfra widoczna na ekranie</label>
+    <p class="mute">Zacznij od trybu nauki, żeby poczuć zapadkę. Sesje w trybie nauki nie liczą się do bramki.</p>
     <button id="go">Rozpocznij logowanie</button>
+
     <div class="row" id="stats"></div>
-    <h2>Czasy kolejnych sesji</h2>
-    <div class="bars" id="bars" aria-label="Czas każdej sesji, czerwone to błędne"></div>
+    <h2>Czasy kolejnych sesji (na ślepo)</h2>
+    <div class="bars" id="bars" aria-label="Czas każdej sesji na ślepo, czerwone to błędne"></div>
     <p class="mute" id="gate"></p>
     <h2>Obserwator</h2>
     <p class="mute">Ktoś patrzył lub nagrywał? Niech wpisze, jaką kombinację zgaduje. Zapisze się przy ostatniej sesji.</p>
@@ -87,15 +102,15 @@ li{margin:4px 0}
   </section>
 </main>
 
-<div id="entry" role="button" aria-label="Stuknij, aby wybrać cyfrę"><div><div id="eStep">Krok 1 z 4</div><b id="eDot">·</b></div><small id="eHint">Czekaj na wibracje…</small></div>
+<div id="entry" role="button" aria-label="Stuknij, aby wybrać cyfrę"><div><div id="eStep">Krok 1 z 4</div><div id="eDigit" class="blind">·</div><div id="eSub"></div></div><small id="eHint">Czekaj na wibracje…</small></div>
 
 <script>
 {
-const KEY="xongen_t0_v1";
-const SECTOR=15, HYST=3, PULSE_ON=120, PULSE_OFF=200;
+const KEY="xongen_t0_v2";
+const STEP=20, PULSE_ON=160, PULSE_OFF=420;
 const $=id=>document.getElementById(id);
-let st={combo:null,sign:1,sessions:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=s}catch(e){}
+let st={combo:null,sign:1,cal:false,sessions:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const canVib=typeof navigator.vibrate==="function";
 const vib=p=>{if(canVib)try{navigator.vibrate(p)}catch(e){}};
@@ -104,9 +119,11 @@ if(!canVib)notes.push("Ten telefon lub przeglądarka nie obsługuje wibracji (np
 if(!window.isSecureContext)notes.push("Strona musi być otwarta przez https, inaczej czujnik obrotu nie działa.");
 if(notes.length){$("support").textContent=notes.join(" ");$("support").classList.remove("hide")}
 
-let raw=0, ang=0, haveSensor=false;
-function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;haveSensor=true;raw=Math.atan2(g.x,g.y)*180/Math.PI;ang=ang+0.25*(((raw-ang+540)%360)-180)}
+let ang=0, haveSensor=false, sensorsStarted=false;
+const wrap=d=>((d+540)%360)-180;
+function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;haveSensor=true;const raw=Math.atan2(g.x,g.y)*180/Math.PI;ang=ang+0.3*wrap(raw-ang)}
 async function sensorsOn(){
+  if(sensorsStarted)return;sensorsStarted=true;
   if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){try{await DeviceMotionEvent.requestPermission()}catch(e){}}
   window.addEventListener("devicemotion",onMotion);
 }
@@ -120,76 +137,86 @@ function view(){
   const has=!!st.combo;
   $("vSetup").classList.toggle("hide",has);$("vHome").classList.toggle("hide",!has);
   if(!has)return;
-  const S=st.sessions, ok=S.filter(s=>s.ok), last10=S.slice(-10);
+  $("calState").className="card "+(st.cal?"okc":"warn");
+  $("calState").textContent=st.cal?"Kalibracja zrobiona. Obrót w prawo daje kliknięcia +1.":"Najpierw kalibracja. Bez niej telefon może liczyć obrót w prawo jako lewo i każda próba będzie błędna.";
+  $("go").disabled=!st.cal;
+  const S=st.sessions.filter(s=>!s.train), last10=S.slice(-10);
   const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
   const mt=med(last10.map(s=>s.t)), err=last10.length?Math.round(100*last10.filter(s=>!s.ok).length/last10.length):null;
   const obs=S.filter(s=>s.guess!=null), obsHit=obs.filter(s=>s.guessOk).length;
-  $("stats").innerHTML=[["Sesje",S.length],["Mediana czasu",mt==null?"–":(mt/1000).toFixed(1)+" s"],["Błędy",err==null?"–":err+"%"]].map(x=>`<div class="stat card"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+  $("stats").innerHTML=[["Sesje na ślepo",S.length],["Mediana czasu",mt==null?"–":(mt/1000).toFixed(1)+" s"],["Błędy",err==null?"–":err+"%"]].map(x=>`<div class="stat card"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
   const mx=Math.max(20000,...S.map(s=>s.t));
-  $("bars").innerHTML=S.slice(-30).map(s=>`<i class="${s.ok?"":"f"}" style="height:${Math.max(3,100*s.t/mx)}%" title="${(s.t/1000).toFixed(1)} s"></i>`).join("")||'<span class="mute">Jeszcze brak sesji.</span>';
-  let g="Bramka: po 10 sesjach mediana czasu poniżej 15 s, błędy poniżej 10%, obserwator nie lepszy niż przypadek (1 na 10 000).";
+  $("bars").innerHTML=S.slice(-30).map(s=>`<i class="${s.ok?"":"f"}" style="height:${Math.max(3,100*s.t/mx)}%" title="${(s.t/1000).toFixed(1)} s"></i>`).join("")||'<span class="mute">Jeszcze brak sesji na ślepo.</span>';
+  let g="Bramka (tylko sesje na ślepo): po 10 sesjach mediana czasu poniżej 15 s, błędy poniżej 10%, obserwator nie lepszy niż przypadek (1 na 10 000).";
   if(S.length>=10)g+=(mt<15000&&err<10?" Stan: czas i błędy SPEŁNIAJĄ bramkę.":" Stan: bramka jeszcze NIE spełniona.")+(obs.length?` Obserwator trafił ${obsHit} z ${obs.length}.`:"");
   $("gate").textContent=g;
-  $("log").innerHTML=`<thead><tr><th>Nr</th><th>Wynik</th><th class="n">Czas</th><th>Obserwator</th></tr></thead><tbody>`+S.map((s,i)=>`<tr><td>${i+1}</td><td class="${s.ok?"ok":"no"}">${s.ok?"OK":"Błąd"}</td><td class="n">${(s.t/1000).toFixed(1)} s</td><td>${s.guess==null?"–":(s.guessOk?"trafił":"nie trafił")}</td></tr>`).reverse().join("")+`</tbody>`;
+  const all=st.sessions;
+  $("log").innerHTML=`<thead><tr><th>Nr</th><th>Tryb</th><th>Wynik</th><th class="n">Czas</th><th>Obs.</th></tr></thead><tbody>`+all.map((s,i)=>`<tr><td>${i+1}</td><td>${s.train?"nauka":"ślepo"}</td><td class="${s.ok?"ok":"no"}">${s.ok?"OK":"Błąd"}</td><td class="n">${(s.t/1000).toFixed(1)} s</td><td>${s.guess==null?"–":(s.guessOk?"trafił":"nie")}</td></tr>`).reverse().join("")+`</tbody>`;
 }
 
 $("saveCombo").onclick=()=>{const v=$("combo").value.trim();if(!/^\d{4}$/.test(v)){$("combo").focus();return}st.combo=v;save();$("combo").value="";view()};
 
 async function pulses(n){
-  if(n===0){vib(600);await sleep(600+PULSE_OFF);return}
+  if(n===0){vib(700);await sleep(700+PULSE_OFF);return}
   const p=[];for(let i=0;i<n;i++){p.push(PULSE_ON);if(i<n-1)p.push(PULSE_OFF)}
   vib(p);await sleep(n*(PULSE_ON+PULSE_OFF));
 }
 
 $("calib").onclick=async()=>{
-  await sensorsOn();$("msg").textContent="Trzymaj telefon pionowo, ekranem do siebie…";
-  await sleep(1200);const a0=ang;vib(80);
-  $("msg").textContent="Teraz obróć telefon w PRAWO (jak pokrętło) i przytrzymaj.";
-  await sleep(2500);const d=((ang-a0+540)%360)-180;
-  if(!haveSensor){$("msg").textContent="Brak danych z czujnika. Otwórz stronę przez https w Chrome na Androidzie.";return}
-  if(Math.abs(d)<15){$("msg").textContent="Za mały obrót ("+Math.round(d)+"°). Spróbuj jeszcze raz, obracając mocniej.";return}
-  st.sign=d>0?1:-1;save();vib([80,80,80]);$("msg").textContent="Kalibracja gotowa. Kierunek zapisany.";
+  await sensorsOn();
+  $("calState").className="card";$("calState").textContent="Trzymaj telefon pionowo, ekranem do siebie, nieruchomo…";
+  await sleep(1500);
+  if(!haveSensor){$("calState").className="card warn";$("calState").textContent="Brak danych z czujnika ruchu. Otwórz stronę w Chrome na Androidzie i zezwól na czujniki ruchu.";return}
+  const a0=ang;vib(100);
+  $("calState").textContent="Teraz powoli obróć telefon W PRAWO, jak kierownicę, o mniej więcej ćwierć obrotu, i przytrzymaj.";
+  await sleep(3000);const d=wrap(ang-a0);
+  if(Math.abs(d)<30){$("calState").className="card warn";$("calState").textContent="Obrót był za mały ("+Math.round(Math.abs(d))+"°). Stuknij „Kalibruj kierunek” i obróć mocniej.";return}
+  st.sign=d>0?1:-1;st.cal=true;save();vib([100,100,100]);view();
 };
 
-let run=null;
 $("go").onclick=async()=>{
+  if(!st.cal)return;
   await sensorsOn();await wakeOn();
+  const train=$("train").checked;
   const E=$("entry");E.classList.add("on");
+  const D=$("eDigit");D.className=train?"":"blind";
   const digits=[],steps=[];const t0=performance.now();
   for(let k=0;k<4;k++){
-    $("eStep").textContent=`Krok ${k+1} z 4`;$("eHint").textContent="Czekaj na wibracje…";$("eDot").textContent="·";
-    await sleep(500);
-    const S=rnd10();await pulses(S);await sleep(250);
-    const zero=ang;let sector=0,ticks=0,turns=0,lastDir=0;
-    $("eHint").textContent="Obracaj i stuknij, aby wybrać";
+    $("eStep").textContent=`Krok ${k+1} z 4`;$("eHint").textContent="Licz wibracje…";D.textContent=train?"…":"·";$("eSub").textContent="";
+    await sleep(600);
+    const S=rnd10();await pulses(S);await sleep(300);
+    let cur=S,clicks=0,ref=st.sign*ang;
+    D.textContent=train?String(cur):"·";
+    if(train)$("eSub").textContent="start od "+S;
+    $("eHint").textContent="Obracaj w prawo, wróć swobodnie, stuknij na swojej cyfrze";
     const tStart=performance.now();
     const picked=await new Promise(res=>{
       const iv=setInterval(()=>{
-        const d=st.sign*(((ang-zero+540)%360)-180);
-        const target=Math.round(d/SECTOR);
-        if(target!==sector&&Math.abs(d-target*SECTOR)<SECTOR/2-HYST){const dir=Math.sign(target-sector);if(lastDir&&dir!==lastDir)turns++;lastDir=dir;ticks+=Math.abs(target-sector);sector=target;vib(25)}
+        const a=st.sign*ang;
+        if(a<ref)ref=a;
+        if(a-ref>=STEP){ref+=STEP;cur=(cur+1)%10;clicks++;vib(30);if(train)D.textContent=String(cur)}
       },20);
-      const tap=e=>{e.preventDefault();clearInterval(iv);E.removeEventListener("pointerdown",tap);res(((S+sector)%10+10)%10)};
+      const tap=e=>{e.preventDefault();clearInterval(iv);E.removeEventListener("pointerdown",tap);res(cur)};
       E.addEventListener("pointerdown",tap);
     });
-    vib([40,60,40]);
-    digits.push(picked);steps.push({start:S,delta:sector,ticks,turns,ms:Math.round(performance.now()-tStart)});
+    vib([50,70,50]);
+    digits.push(picked);steps.push({start:S,clicks,ms:Math.round(performance.now()-tStart)});
   }
   const t=Math.round(performance.now()-t0);
   const ok=digits.join("")===st.combo;
-  await sleep(300);vib(ok?[200]:[80,80,80,80,80]);
+  await sleep(300);vib(ok?[250]:[80,80,80,80,80]);
   E.classList.remove("on");wakeOff();
-  st.sessions.push({at:new Date().toISOString(),ok,t,steps,guess:null,guessOk:null,sensor:haveSensor});save();
-  $("msg").textContent=ok?`Zalogowano w ${(t/1000).toFixed(1)} s.`:`Błędna kombinacja (wybrano ${digits.join("")}). Czas ${(t/1000).toFixed(1)} s.`;
+  st.sessions.push({at:new Date().toISOString(),train,ok,t,steps,picked:digits.join(""),guess:null,guessOk:null});save();
+  $("msg").textContent=ok?`Zalogowano w ${(t/1000).toFixed(1)} s.`:`Błędna kombinacja: wybrano ${digits.join("")}. Czas ${(t/1000).toFixed(1)} s.`;
   view();
 };
 
 $("saveGuess").onclick=()=>{const v=$("guess").value.trim();const s=st.sessions[st.sessions.length-1];if(!s||!/^\d{4}$/.test(v)){$("guess").focus();return}s.guess=v;s.guessOk=v===st.combo;save();$("guess").value="";$("msg").textContent=s.guessOk?"Obserwator TRAFIŁ kombinację.":"Obserwator nie trafił.";view()};
 
-$("copy").onclick=async()=>{const data=JSON.stringify({version:1,sign:st.sign,sessions:st.sessions},null,1);try{await navigator.clipboard.writeText(data);$("msg").textContent="Skopiowano. Wklej dane do rozmowy z CTO."}catch(e){$("msg").textContent="Kopiowanie zablokowane przez przeglądarkę."}};
+$("copy").onclick=async()=>{const data=JSON.stringify({version:2,sign:st.sign,sessions:st.sessions},null,1);try{await navigator.clipboard.writeText(data);$("msg").textContent="Skopiowano. Wklej dane do rozmowy z CTO."}catch(e){$("msg").textContent="Kopiowanie zablokowane przez przeglądarkę."}};
 
 let armed=false;
-$("reset").onclick=()=>{if(!armed){armed=true;$("reset").textContent="Na pewno? Stuknij ponownie, aby wyczyścić";setTimeout(()=>{armed=false;$("reset").textContent="Zmień kombinację / wyczyść dane"},4000);return}st={combo:null,sign:st.sign,sessions:[]};save();armed=false;$("reset").textContent="Zmień kombinację / wyczyść dane";$("msg").textContent="";view()};
+$("reset").onclick=()=>{if(!armed){armed=true;$("reset").textContent="Na pewno? Stuknij ponownie, aby wyczyścić";setTimeout(()=>{armed=false;$("reset").textContent="Zmień kombinację / wyczyść dane"},4000);return}st={combo:null,sign:st.sign,cal:st.cal,sessions:[]};save();armed=false;$("reset").textContent="Zmień kombinację / wyczyść dane";$("msg").textContent="";view()};
 
 view();
 }
